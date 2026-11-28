@@ -40,7 +40,8 @@ const client = createBeverClient({
 const orders = await client.list('orders')
 const order = await client.get('orders', orders[0].id)
 const created = await client.create('orders', { number: 'SO-1002', customer: customerId, orderedOn: '2026-10-28', salesRep: me })
-await client.patch('orders', created.id, { status: 'Shipped' })
+await client.patch('orders', created.id, { quantity: 2 })
+await client.transition('orders', created.id, 'Ship')
 await client.delete('orders', created.id)
 ```
 
@@ -51,6 +52,7 @@ await client.delete('orders', created.id)
 | `create(route, values)` | `POST /api/v1/{route}` |
 | `patch(route, id, values)` | `PATCH /api/v1/{route}/{id}` |
 | `delete(route, id)` | `DELETE /api/v1/{route}/{id}` |
+| `transition(route, id, name)` | `POST /api/v1/{route}/{id}/{name in kebab case}` |
 | `lookupReferences(route, { search, limit, cursor, picker })` | `GET /api/v1/{route}/_lookup` |
 | `hydrateReferences(route, { ids })` | `POST /api/v1/{route}/_lookup/hydrate` |
 | `lookupIdentities(context, request)` | context-bound account picker |
@@ -82,6 +84,8 @@ try {
 | Export | Purpose |
 | --- | --- |
 | `entityRouteName(name)` | `"SalesOrder"` → `"sales-orders"` |
+| `actionRouteName(name)` | `"SendBack"` → `"send-back"` |
+| `isTransitionAvailable(action, record)` | Whether the record is in a state the transition leaves |
 | `toRequestFieldName(name)` | `"DueDate"` → `"dueDate"` |
 | `humanize(name)` | `"DueDate"` → `"Due date"` |
 | `pluralizeLabel(label)` | `"Category"` → `"Categories"` |

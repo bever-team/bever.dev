@@ -2,14 +2,14 @@
 
 `bever compile` writes the model as JSON. It is the contract between the compiler and everything that runs or inspects a Bever app: the ASP.NET Core runtime, the JavaScript SDK, and your own tools. Consumers read the structured model and never parse `.bev` source.
 
-The current version is **`0.10`** (language `0.6`). Runtimes accept exactly the version they were built for and report a mismatch with both versions at startup; recompile with a matching CLI to fix it.
+The current version is **`0.11`** (language `0.7`). Runtimes accept exactly the version they were built for and report a mismatch with both versions at startup; recompile with a matching CLI to fix it.
 
 ## Top level
 
 ```json
 {
-  "beverLanguageVersion": "0.6",
-  "semanticModelVersion": "0.10",
+  "beverLanguageVersion": "0.7",
+  "semanticModelVersion": "0.11",
   "identity": { ... },
   "roles": [ ... ],
   "entities": [ ... ],
@@ -80,9 +80,10 @@ One object per `Role` declaration, in source order; `[]` without roles. Role ass
 | --- | --- | --- |
 | `Primitive` | A primitive value | `name`: `Text`, `Boolean`, `Int`, `Decimal`, `Money`, `Date`, `DateTime`, `Time`, `Email`, `Phone`, `Url`. `Text(n)` has `arguments: [{ "maxLength": n }]`. |
 | `Enum` | One of `options` | `options[].value` is the optional integer. |
+| `State` | One of `options`, changed only by `Transition` actions | `options[].value` is always `null`; `nullable` is `false`; `defaultValue` is the initial state and always set. |
 | `Relationship` | A reference | `targets`: one entity name or `"Identity"`; `targetKind`: `Application` or `SystemIdentity`; `onDelete`: `Restrict`, `Cascade`, or `SetNull`; `picker`: a named picker or `null`. |
 
-`defaultValue.kind` is `Text`, `Boolean`, `Integer`, `Decimal`, or `Identifier` (an enum option).
+`defaultValue.kind` is `Text`, `Boolean`, `Integer`, `Decimal`, or `Identifier` (an enum option or state).
 
 ### Rules
 
@@ -151,7 +152,7 @@ The model stores what the source says; defaults are resolved by consumers. The J
 
 ## actions
 
-One object per entity and verb (`Crud` is expanded):
+One object per entity and verb (`Crud` is expanded), and one per transition:
 
 ```json
 {
@@ -161,16 +162,33 @@ One object per entity and verb (`Crud` is expanded):
   "sourceSpan": { ... },
   "authorizations": [{ "kind": "Path", "path": { "segments": ["SalesRep"] }, "role": null }, { "kind": "Role", "path": null, "role": "Manager" }],
   "orderBy": { "path": { "segments": ["OrderedOn"] }, "direction": "Desc" },
-  "searchBy": null
+  "searchBy": null,
+  "transition": null
+}
+```
+
+`Action Submit Claim` with `Transition Status Draft, Rejected -> Submitted` becomes:
+
+```json
+{
+  "verb": "Transition",
+  "entity": "Claim",
+  "name": "Submit",
+  "sourceSpan": { ... },
+  "authorizations": [{ "kind": "Path", "path": { "segments": ["Employee"] }, "role": null }],
+  "orderBy": null,
+  "searchBy": null,
+  "transition": { "field": { "segments": ["Status"] }, "from": ["Draft", "Rejected"], "to": "Submitted" }
 }
 ```
 
 | Property | Meaning |
 | --- | --- |
-| `verb` | `Create`, `Read`, `Update`, `Delete`, or `Pick` |
-| `name` | The picker name on named `Pick` actions; otherwise `null` |
+| `verb` | `Create`, `Read`, `Update`, `Delete`, `Pick`, or `Transition` |
+| `name` | The picker name on named `Pick` actions; the transition's name on `Transition` actions; otherwise `null` |
+| `transition` | `Transition` only: the `State` field, the states it leaves, and the state it enters; otherwise `null` |
 | `authorizations[].kind` | `Anyone`, `Authenticated`, `Path` (with `path`), or `Role` (with `role`, a declared role) |
 | `orderBy` | `Read` only; `direction` is `Asc` or `Desc` |
 | `searchBy` | `Read` and `Pick` only; field paths, or `null` |
 
-`name`, `searchBy`, `authorizations[].role`, and `type.picker` are always present, even when `null`.
+`name`, `searchBy`, `transition`, `authorizations[].role`, and `type.picker` are always present, even when `null`. A presentation `actionOverrides[].action.name` names a transition by its name (`Submit`) and the other actions by their verb.

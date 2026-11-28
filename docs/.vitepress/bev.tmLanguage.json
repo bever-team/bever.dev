@@ -100,6 +100,20 @@
           }
         },
         {
+          "match": "^(Action)\\s+([A-Za-z][A-Za-z0-9]*)\\s+([A-Za-z][A-Za-z0-9]*)\\s*(?=#|$)",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.action.bev"
+            },
+            "2": {
+              "name": "entity.name.function.transition.bev"
+            },
+            "3": {
+              "name": "entity.name.type.bev"
+            }
+          }
+        },
+        {
           "name": "keyword.declaration.identity.bev",
           "match": "^Identity\\b"
         },
@@ -188,6 +202,26 @@
           }
         },
         {
+          "match": "^\\s+(Transition)\\s+([A-Za-z][A-Za-z0-9]*)\\s+([A-Za-z0-9,\\s]+?)\\s*(->)\\s*([A-Za-z][A-Za-z0-9]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.transition.bev"
+            },
+            "2": {
+              "name": "variable.other.member.bev"
+            },
+            "3": {
+              "name": "constant.other.enum-option.bev"
+            },
+            "4": {
+              "name": "keyword.operator.transition.bev"
+            },
+            "5": {
+              "name": "constant.other.enum-option.bev"
+            }
+          }
+        },
+        {
           "match": "(->)\\s*([A-Za-z][A-Za-z0-9]*)(\\?)?",
           "captures": {
             "1": {
@@ -248,7 +282,7 @@
           "match": "\\b(Text|Boolean|Int|Decimal|Money|Date|DateTime|Time|Email|Phone|Url)\\b"
         },
         {
-          "begin": "\\b(Enum)\\s*(\\()",
+          "begin": "\\b(Enum|State)\\s*(\\()",
           "beginCaptures": {
             "1": {
               "name": "support.type.enum.bev"

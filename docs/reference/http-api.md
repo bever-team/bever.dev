@@ -13,6 +13,7 @@ Request and response bodies are JSON with camelCase field names.
 | `POST /{entity}` | `Create` | `201` with the record and a `Location` header |
 | `PATCH /{entity}/{id}` | `Update` | `200` with the record |
 | `DELETE /{entity}/{id}` | `Delete` | `204` |
+| `POST /{entity}/{id}/{transition}` | a [transition](/reference/language#transitions) | `200` with the record |
 
 A record contains its fields, the system fields, and `_labels`:
 
@@ -33,12 +34,13 @@ A record contains its fields, the system fields, and `_labels`:
 }
 ```
 
-`_labels` maps each set relationship field to the target's label, or `null` when the caller may neither read nor pick the target. Requests must not contain `_labels`, system fields, or unknown fields.
+`_labels` maps each set relationship field to the target's label, or `null` when the caller may neither read nor pick the target. Requests must not contain `_labels`, system fields, state fields, or unknown fields.
 
 - **Create** applies defaults for omitted fields and requires every required field.
 - **Patch** changes only the fields sent; `null` clears an optional field.
 - **Lists** contain the records the caller may see (owner rules filter them), ordered by the `Read` action's `OrderBy`, otherwise newest first.
 - **Delete** is a soft delete and applies each relationship's `OnDelete` behavior.
+- **Transitions** are named by the action in kebab case (`Action Submit Claim` → `POST /claims/{id}/submit`) and take no input: send `{}` or no body. A new record starts in each state field's default state; only transitions change it. A transition is authorized against the stored record, then refused with `409` when the record is not in a state it leaves, then checked against the rules in its new state. Two transitions racing from the same state cannot both apply: the second gets `409`.
 
 ## Lookups
 
@@ -95,7 +97,7 @@ An account is `{ "id", "label", "administrator", "roles" }`. The list searches a
 | `401` | Sign-in needed, or wrong email or password | `{ "error": { "code": "Unauthenticated" \| "InvalidCredentials", … } }` |
 | `403` | Signed in but not allowed | empty |
 | `404` | No such record, or deleted | empty |
-| `409` | Delete refused by `OnDelete Restrict`, or email already registered | `{ "error": { "code": "DeleteRestricted" \| "Conflict", "message": "…" } }` |
+| `409` | Delete refused by `OnDelete Restrict`, a transition from the wrong state, or email already registered | `{ "error": { "code": "DeleteRestricted" \| "InvalidTransition" \| "Conflict", "message": "…" } }` |
 | `429` | Too many sign-in attempts (generated servers) | empty |
 
 A failed rule is reported on the first field the rule names, with the rule's message. Rules are checked after values are valid and the caller is allowed to make the change, against the record as it will be after the change.

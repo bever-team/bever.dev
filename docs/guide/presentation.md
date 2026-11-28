@@ -86,18 +86,18 @@ Search uses the target's picker `SearchBy` fields, or its record label when that
 
 ## Actions
 
-`Actions` adjusts the buttons of the declared CRUD actions. List an action by verb and set any of:
+`Actions` adjusts the buttons of the declared actions. List a CRUD action by verb and a [transition](/reference/language#transitions) by its name, and set any of:
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| `Label` | quoted text | Create, View, Edit, Delete |
+| `Label` | quoted text | Create, View, Edit, Delete; a transition's name in words (`SendBack` is "Send back") |
 | `Emphasis` | `Default`, `Primary`, `Destructive` | Primary for Create, Destructive for Delete |
 | `Confirm` | quoted text | Delete asks for confirmation |
 | `Place` | `Navigation`, `ListingToolbar`, `ListingRow`, `DetailsToolbar` | see below |
 | `Order` | a whole number | 0 |
 | `Hidden` | `true` or `false` | false |
 
-Default places: Create in the `ListingToolbar`; Read in the `Navigation` (the sidebar) and each `ListingRow`; Update and Delete in each `ListingRow` and the `DetailsToolbar`.
+Default places: Create in the `ListingToolbar`; Read in the `Navigation` (the sidebar) and each `ListingRow`; Update, Delete, and transitions in each `ListingRow` and the `DetailsToolbar`. A transition's button appears only on records in a state it leaves, for people its `By` rules allow.
 
 ```bev
         Actions

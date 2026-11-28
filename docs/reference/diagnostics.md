@@ -15,11 +15,11 @@ Errors stop compilation; warnings do not. Messages below show placeholders such 
 | --- | --- | --- |
 | `BEV0001` | Error | Entity name is required. |
 | `BEV0002` | Error | Indented member is not inside a declaration. |
-| `BEV0003` | Error | Unknown declaration '{keyword}'. Expected Import, Entity, Identity, Role, or Action. For planned keywords: '{keyword}' is not supported yet. |
-| `BEV0004` | Error | Unknown entity member '{keyword}'. Expected Field, Rule, or Present. For planned keywords such as State or Computed: '{keyword}' is not supported yet. |
+| `BEV0003` | Error | Unknown declaration '{keyword}'. Expected Import, Entity, Identity, Role, or Action. For planned keywords: '{keyword}' is not supported yet. A top-level `Transition` points to its form under an action. |
+| `BEV0004` | Error | Unknown entity member '{keyword}'. Expected Field, Rule, or Present. For planned keywords such as Computed: '{keyword}' is not supported yet. A `State` member points to the state field and transition forms. |
 | `BEV0005` | Error | Field name is required. |
 | `BEV0006` | Error | Field '{name}' requires a type. |
-| `BEV0009` | Error | Unknown action member '{keyword}'. Expected By, OrderBy, or SearchBy. For planned keywords such as Rule (rules on actions): '{keyword}' is not supported yet. |
+| `BEV0009` | Error | Unknown action member '{keyword}'. Expected By, OrderBy, SearchBy, or Transition. For planned keywords such as Rule (rules on actions): '{keyword}' is not supported yet. |
 | `BEV0010` | Error | Present does not accept arguments. |
 | `BEV0012` | Error | Use spaces, not tabs, for indentation. |
 | `BEV0013` | Error | Import takes entity names and a quoted .bev path, for example 'Import Customer, Product From "sales.bev"'. |
@@ -52,11 +52,13 @@ Errors stop compilation; warnings do not. Messages below show placeholders such 
 | --- | --- | --- |
 | `BEV2001` | Error | Action requires a verb and entity. |
 | `BEV2002` | Error | Action references unknown entity '{entity}'. |
-| `BEV2003` | Error | Unsupported action verb '{verb}'. |
+| `BEV2003` | Error | Unsupported action verb '{verb}'. Use Create, Read, Update, Delete, Pick, or Crud, or give a named action a 'Transition'. |
 | `BEV2004` | Error | Duplicate action '{verb} {entity}'. |
 | `BEV2005` | Error | Identity is a reserved system target and does not support ordinary actions. |
 | `BEV2006` | Error | 'As &lt;Name&gt;' names a picker: it is valid only as 'Action Pick &lt;Entity&gt; As &lt;Name&gt;' with an identifier name. |
 | `BEV2007` | Error | Action '{verbs} {entity}' must say who may perform it, for example 'By Authenticated'. |
+| `BEV2008` | Error | A transition is a named action such as 'Action Submit {entity}'; '{name}' is not a valid transition name. Also: an action has one Transition; OrderBy and SearchBy are not valid under a transition. |
+| `BEV2009` | Error | Transition takes a state field, the states it leaves, and the state it enters: 'Transition Status Draft, Rejected -> Submitted'. Also reported for a field that is not a State field, an unknown state, a repeated From state, or a transition into a state it leaves. |
 
 ## Types, relationships, and rules
 
@@ -90,11 +92,12 @@ Errors stop compilation; warnings do not. Messages below show placeholders such 
 | `BEV3029` | Error | OrderBy is valid only under Action Read. |
 | `BEV3030` | Error | Duplicate OrderBy declaration. |
 | `BEV3031` | Error | Type '{head}' is not supported yet. Also reported for paths through relationships such as 'Owner/Team'. See https://bever.dev/roadmap. |
-| `BEV3032` | Error | Unknown type '{name}'. Use Text, Boolean, Int, Decimal, Money, Date, DateTime, Time, Email, Phone, Url, Enum(...), or '-&gt; Entity'. |
+| `BEV3032` | Error | Unknown type '{name}'. Use Text, Boolean, Int, Decimal, Money, Date, DateTime, Time, Email, Phone, Url, Enum(...), State(...), or '-&gt; Entity'. |
 | `BEV3033` | Error | Type '{name}' does not take arguments. |
 | `BEV3034` | Error | Default value for '{field}' must be {expected}, or is longer than the field allows. Relationships cannot have defaults. |
 | `BEV3035` | Error | Enum option '{option}' must be a name that starts with a letter, for example Enum(Low, Medium, High). |
 | `BEV3036` | Error | 'By {name}' is ambiguous: '{name}' is both a field of '{entity}' and a role. Rename one of them. |
+| `BEV3037` | Error | State field '{field}' needs its initial state as the default, for example '= Draft'. Also: a State field always has a value and its states are plain names, without '?' or '= &lt;number&gt;'. |
 
 ## Presentation
 

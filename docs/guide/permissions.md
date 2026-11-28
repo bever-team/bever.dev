@@ -91,9 +91,30 @@ bever identity role revoke --email ada@example.com --role Agent
 
 A change applies to the account's next request; nobody needs to sign in again. A name that is both a role and a field of the entity is an error (`BEV3036`), so adding a role never changes what an existing rule means.
 
+## Transitions
+
+A decision such as submitting or approving is its own action, with its own name and its own `By` rules:
+
+```bev
+Entity Claim
+    Field Title Text(200)
+    Field Employee -> Identity
+    Field Status State(Draft, Submitted, Approved, Rejected) = Draft
+
+Action Submit Claim
+    Transition Status Draft, Rejected -> Submitted
+    By Employee
+
+Action Approve Claim
+    Transition Status Submitted -> Approved
+    By Finance
+```
+
+Only the employee on the claim may submit it, only Finance may approve it, and nobody can set `Status` with an edit. A transition runs only on records in a state it leaves; anything else is refused (`409`). Entity rules are checked against the record in its new state. The app shows each transition as a button on the records it applies to. See [Transitions](/reference/language#transitions).
+
 ## Administrators and grants
 
-An Administrator may perform every action on every record. A grant lets one account perform one action, on a whole entity or on one record. Both are managed from the command line, never through the app:
+An Administrator may perform every action on every record, transitions included. A grant lets one account perform one CRUD action, on a whole entity or on one record; grants do not name transitions. Both are managed from the command line, never through the app:
 
 ```sh
 bever identity admin add --email lead@example.com

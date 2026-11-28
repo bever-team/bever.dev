@@ -4,7 +4,7 @@
 The language is expected to change. Constructs, keywords, and defaults described here may change or be removed in the next release. See [Status](/guide/what-is-bever#status).
 :::
 
-This is the complete Bever language, version 0.6. Anything not described here is reported by the compiler as an error; constructs that are planned but not implemented yet are reported as *not supported yet* and listed on the [roadmap](/roadmap).
+This is the complete Bever language, version 0.7. Anything not described here is reported by the compiler as an error; constructs that are planned but not implemented yet are reported as *not supported yet* and listed on the [roadmap](/roadmap).
 
 ## Files and layout
 
@@ -117,6 +117,7 @@ Field <Name> <Type>[?] [= <Default>]
 | `Phone` | string | `+`, digits, spaces, `( ) - .`; at least 3 digits; at most 32 characters |
 | `Url` | string | Absolute `http` or `https` URL |
 | `Enum(A, B, ...)` | `"A"` | One of the option names |
+| `State(A, B, ...)` | `"A"` | One of the states; changed only by [transitions](#transitions) |
 | `-> Entity` | `"<id>"` | A record the caller may pick |
 | `-> Identity` | `"<id>"` | A live account (requires `Identity`) |
 
@@ -127,6 +128,19 @@ Enum(<Option>[ = <Integer>], ...)
 ```
 
 Options are unique names. An option may have an integer value; the API then also accepts the integer on input, and always stores and returns the name.
+
+### States
+
+```bev
+Entity Claim
+    Field Status State(Draft, Submitted, Approved, Rejected) = Draft
+```
+
+```text
+State(<State>, ...) = <Initial>
+```
+
+A state field holds where a record is in its lifecycle. Every new record starts in the default state, which is required. Create and update requests cannot set the field; it changes only through the [transitions](#transitions) declared for it. States are plain names: a state field cannot be optional (`?`) and its states have no integer values. Otherwise a state field behaves like an enum: in rules, `OrderBy` (declaration order), `SearchBy`, and `RecordLabel`. Changing a field between `Enum` and `State` with the same options keeps its stored data.
 
 ### Relationships
 
@@ -151,6 +165,7 @@ The clauses may appear in either order, each at most once. An entity that is the
 | `Int` | a whole number, e.g. `= 1` |
 | `Decimal`, `Money` | a number, e.g. `= 9.95` |
 | `Enum(...)` | an option name, e.g. `= Open` |
+| `State(...)` | a state name, e.g. `= Draft` (required) |
 | `Text`, `Email`, `Phone`, `Url`, `Date`, `DateTime`, `Time` | a quoted value in the type's format, e.g. `= "NL"`, `= "09:00"` |
 
 Relationships have no defaults. A default applies when a create request leaves the field out.
@@ -196,7 +211,7 @@ Values are written as in [defaults](#defaults): numbers, `True` or `False`, enum
 | `Int`, `Decimal`, `Money` | all; these types compare with each other |
 | `Date`, `DateTime`, `Time` | all |
 | `Text`, `Email`, `Phone`, `Url` | `=`, `!=`, `In`; exact and case-sensitive |
-| `Boolean`, `Enum(...)` | `=`, `!=`, `In` |
+| `Boolean`, `Enum(...)`, `State(...)` | `=`, `!=`, `In` |
 | `-> Entity`, `-> Identity` | `= Null` and `!= Null` only |
 
 An empty field makes a comparison unknown, and a rule fails only when its condition is false, as with SQL `CHECK` constraints. `Amount > 0` therefore passes when `Amount` is empty; write `Amount != Null And Amount > 0` to require a value as well. Rules are enforced by the server only, not by the database, and apply to records as they are saved: existing records that break a new rule are not changed until someone updates them.
@@ -209,11 +224,44 @@ Action <Verbs> <Entity> [As <Picker>]
     [By <Subject> ...]
     [OrderBy <Field> [Asc|Desc]]
     [SearchBy <Field>, ...]
+
+Action <Name> <Entity>
+    Transition <StateField> <From>, ... -> <To>
+    By <Subject>
+    [By <Subject> ...]
 ```
 
 ### Verbs
 
 `Create`, `Read`, `Update`, `Delete`, `Pick`, and `Crud` (the first four). Separate several with commas: `Action Create, Read Order`. Each verb may be declared once per entity, except `Pick`: one default picker plus any number of named ones (`Action Pick Project As Managed`). `As` is valid only on `Pick`.
+
+### Transitions
+
+```bev
+Identity
+Role Finance
+
+Entity Claim
+    Field Title Text(200)
+    Field Employee -> Identity
+    Field Status State(Draft, Submitted, Approved, Rejected) = Draft
+
+Action Submit Claim
+    Transition Status Draft, Rejected -> Submitted
+    By Employee
+
+Action Approve Claim
+    Transition Status Submitted -> Approved
+    By Finance
+
+Action Reject Claim
+    Transition Status Submitted -> Rejected
+    By Finance
+```
+
+A transition is a named action that moves a [state field](#states) of its entity from one of the listed states to another. Its name is a business verb such as `Submit` or `Approve`, unique per entity ignoring case, and not one of the CRUD verbs; it becomes the route `POST /claims/{id}/submit`. The `By` rules decide who may run it, checked against the record as stored, as for `Update`; `OrderBy` and `SearchBy` do not apply. An action has exactly one `Transition`, which lists each state it leaves once and never enters a state it leaves.
+
+A transition on a record that is not in one of its From states is refused. Entity [rules](#rules) are checked against the record in its new state, so `Rule Status = Draft Or Title != "Untitled" "Name the claim before submitting it"` blocks submitting an unnamed claim. Transitions take no input yet.
 
 ### By
 
@@ -228,11 +276,11 @@ Action <Verbs> <Entity> [As <Picker>]
 
 ### OrderBy
 
-Valid where the declaration includes `Read`. Sorts lists by a non-relationship field, or by `CreatedOn` or `ModifiedOn`. `Asc` is the default. Without `OrderBy`, lists show the newest records first.
+Valid where the declaration includes `Read`. Sorts lists by a non-relationship field (enums and states in declaration order), or by `CreatedOn` or `ModifiedOn`. `Asc` is the default. Without `OrderBy`, lists show the newest records first.
 
 ### SearchBy
 
-Valid where the declaration includes `Read` or `Pick`. Lists the fields that relationship pickers search, which must be `Text`, `Email`, `Phone`, `Url`, or enum fields. `SearchBy` on `Read` is unused, and an error, when the entity declares a default `Pick`. Without `SearchBy`, pickers search the record label when it is text.
+Valid where the declaration includes `Read` or `Pick`. Lists the fields that relationship pickers search, which must be `Text`, `Email`, `Phone`, `Url`, enum, or state fields. `SearchBy` on `Read` is unused, and an error, when the entity declares a default `Pick`. Without `SearchBy`, pickers search the record label when it is text.
 
 ## Present
 
@@ -258,7 +306,7 @@ Present
         Input <Field>
             Picker Dropdown|Combobox|Modal
     Actions
-        <Create|Read|Update|Delete>
+        <Create|Read|Update|Delete|TransitionName>
             Label "<text>"
             Emphasis Default|Primary|Destructive
             Confirm "<text>"
@@ -267,7 +315,7 @@ Present
             Hidden true|false
 ```
 
-Every member is optional and may appear at most once. Field paths are fields of the same entity (`Title`). `RecordLabel` must be a `Text`, `Email`, `Phone`, `Url`, `Int`, `Decimal`, `Date`, `DateTime`, `Boolean`, or enum field. `Input` applies to single-target relationships in the experience's fields. A non-`None` `Creating` mode requires a `Create` action; a non-`None` `Editing` mode requires `Update`.
+Every member is optional and may appear at most once. Field paths are fields of the same entity (`Title`). `RecordLabel` must be a `Text`, `Email`, `Phone`, `Url`, `Int`, `Decimal`, `Date`, `DateTime`, `Boolean`, enum, or state field. `Input` applies to single-target relationships in the experience's fields. `Creating` and `Editing` fields cannot include state fields, and default forms leave them out. A non-`None` `Creating` mode requires a `Create` action; a non-`None` `Editing` mode requires `Update`.
 
 Placements by action:
 
@@ -277,9 +325,10 @@ Placements by action:
 | `Read` | `Navigation`, `ListingRow`, `DetailsToolbar` | `Navigation`, `ListingRow` |
 | `Update` | `ListingRow`, `DetailsToolbar` | both |
 | `Delete` | `ListingRow`, `DetailsToolbar` | both |
+| a transition | `ListingRow`, `DetailsToolbar` | both |
 
 `Present` is presentation only: it adds, removes, or changes no API route or permission. See the [Presentation guide](/guide/presentation) for the defaults.
 
 ## Reserved words
 
-These planned constructs are reserved and currently produce *not supported yet*: `State`, `Computed`, `Aggregate`, `Rule` under `Action`, `When`, `Transition`, `Approval`, `On`, `Schedule`, `Notify`, `Query`, `Audit`, `Seed`, and the types `Duration`, `File`, `Image`, and `Multiple`. Relationships to several entities (`-> A Or B`), conditional rules (`By ... Where ...`), and members of a `Role` (`Levels`, `Inherits`) are reserved the same way.
+These planned constructs are reserved and currently produce *not supported yet*: `Computed`, `Aggregate`, `Rule` under `Action`, `When`, `Approval`, `On`, `Schedule`, `Notify`, `Query`, `Audit`, `Seed`, and the types `Duration`, `File`, `Image`, and `Multiple`. Relationships to several entities (`-> A Or B`), conditional rules (`By ... Where ...`), and members of a `Role` (`Levels`, `Inherits`) are reserved the same way.

@@ -10,7 +10,8 @@ Discuss priorities and proposals in the [issue tracker](https://github.com/bever
 | --- | --- |
 | Rules on actions | `Rule Status = Pending "Can only modify pending orders"` under `Action Update`, checked against the stored record |
 | More rule expressions | `Length(Reason) >= 50`, arithmetic, and rules through relationships |
-| State machines and transitions | `State Status` with allowed transitions and who may make them |
+| Transition inputs | Values a transition takes, such as a rejection reason |
+| Automatic transitions | `Auto After 48h` and transitions triggered by conditions |
 | Computed fields | `Computed Total = Quantity * UnitPrice` |
 | Aggregates | `Aggregate OpenTickets = Count(Tickets Where Status != Closed)` |
 | Role levels and inheritance | `Levels Junior < Senior < Lead` and `Inherits Agent` under `Role` |

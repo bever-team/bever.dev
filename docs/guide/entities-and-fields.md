@@ -68,6 +68,14 @@ Field Priority Enum(Low, Normal, High) = Normal
 
 Options are names that start with a letter. The API accepts and returns the name (`"High"`). You may give options numbers, `Enum(Low = 1, High = 2)`; the API then also accepts the number on input, but records always store and return the name. Adding options later is a safe migration; removing one is destructive.
 
+## States
+
+```bev
+Field Status State(Draft, Submitted, Approved, Rejected) = Draft
+```
+
+A state field records where a record is in its lifecycle. It looks like an enum, but nobody edits it: every new record starts in the default, and it changes only through [transitions](/guide/permissions#transitions), named actions such as Submit or Approve with their own permissions. Forms leave state fields out. Turning an enum into a state with the same options needs no migration.
+
 ## Rules
 
 Types check one value at a time. A rule checks the record as a whole:

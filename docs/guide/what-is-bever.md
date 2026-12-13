@@ -34,7 +34,7 @@ Both `server/` and `client/` are ordinary projects in your repository. Bever pro
 
 Bever fits applications whose core is structured records and rules about who may change them: internal tools, back offices, CRMs, ticketing, inventories, approval desks, and the admin side of products.
 
-Today the language covers entities, typed fields, enums, relationships with delete behavior, defaults, validation rules, CRUD actions with permissions (`Anyone`, `Authenticated`, a role, or the account in an owner field), state fields with named transitions, relationship pickers, list ordering, sign-in with email and password, and presentation of the generated app. Workflow features such as computed fields, conditional permissions, and notifications are on the [roadmap](/roadmap); the compiler reports them as "not supported yet" instead of ignoring them.
+Today the language covers entities, typed fields, enums, relationships with delete behavior, defaults, validation rules, CRUD actions with permissions (`Anyone`, `Authenticated`, a role, or the account in an owner field) and conditions on them (`When`), state fields with named transitions, paths through relationships (`Claim/Status`), relationship pickers, list ordering, sign-in with email and password, and presentation of the generated app. Workflow features such as computed fields, approvals, and notifications are on the [roadmap](/roadmap); the compiler reports them as "not supported yet" instead of ignoring them.
 
 ## Principles
 

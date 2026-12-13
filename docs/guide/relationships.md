@@ -74,3 +74,30 @@ Field Reviewer -> Identity?
 ```
 
 The app picks accounts by email. Account pickers only work inside create and edit forms the person may use; there is no general directory of accounts.
+
+## Following relationships
+
+A path reaches through a relationship to another record's field: `Claim/Status` is the status of an expense's claim. Use paths where the business rule is about the related record:
+
+```bev
+Entity Expense
+    Field Claim -> Claim
+    Field Category -> Category
+    Field Amount Money
+
+    Rule Amount <= Category/LimitPerItem "Amount is over the category limit"
+
+    Present
+        Listing
+            Fields Amount, Category/Name, Claim/Title
+
+Action Read Expense
+    By Claim/Employee
+    By Claim/Department/Head
+
+Action Update, Delete Expense
+    When Claim/Status = Draft
+        By Claim/Employee
+```
+
+The claim's employee and the head of its department see the expense lines; the employee edits them only while the claim is a draft; no line may exceed its category's limit. The list shows the category's name and the claim's title next to each line, but only to people who may read the category and the claim themselves. See [Field paths](/reference/language#field-paths).

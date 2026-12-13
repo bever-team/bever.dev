@@ -152,6 +152,14 @@
           }
         },
         {
+          "match": "^\\s+(When)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.control.conditional.bev"
+            }
+          }
+        },
+        {
           "match": "^\\s+(By)\\s+(Anyone|Authenticated)?",
           "captures": {
             "1": {

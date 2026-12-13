@@ -18,7 +18,7 @@ const order = app.requireEntity('Order')
 order.routeName                       // "orders"
 order.getFields().map((field) => field.name)
 order.presentation.label              // "Order"
-order.presentation.listing            // [{ field, label }, ...] in display order
+order.presentation.listing            // [{ field, label, path }, ...] in display order; path is "Customer/Name" for a related field
 order.presentation.getActionsForPlacement('ListingRow')
 ```
 
@@ -86,6 +86,9 @@ try {
 | `entityRouteName(name)` | `"SalesOrder"` → `"sales-orders"` |
 | `actionRouteName(name)` | `"SendBack"` → `"send-back"` |
 | `isTransitionAvailable(action, record)` | Whether the record is in a state the transition leaves |
+| `conditionHolds(condition, entity, record, entities?)` | Whether a `When` condition holds for a record, as the server decides it (an empty field never holds); a path's value is read from the record's `_paths` |
+| `fieldAtPath(entity, entities, segments)` | The field a path through relationships ends at |
+| `pathText(segments)` | `["Claim", "Title"]` → `"Claim/Title"`, the key of `_paths` |
 | `toRequestFieldName(name)` | `"DueDate"` → `"dueDate"` |
 | `humanize(name)` | `"DueDate"` → `"Due date"` |
 | `pluralizeLabel(label)` | `"Category"` → `"Categories"` |

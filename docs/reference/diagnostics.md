@@ -19,7 +19,7 @@ Errors stop compilation; warnings do not. Messages below show placeholders such 
 | `BEV0004` | Error | Unknown entity member '{keyword}'. Expected Field, Rule, or Present. For planned keywords such as Computed: '{keyword}' is not supported yet. A `State` member points to the state field and transition forms. |
 | `BEV0005` | Error | Field name is required. |
 | `BEV0006` | Error | Field '{name}' requires a type. |
-| `BEV0009` | Error | Unknown action member '{keyword}'. Expected By, OrderBy, SearchBy, or Transition. For planned keywords such as Rule (rules on actions): '{keyword}' is not supported yet. |
+| `BEV0009` | Error | Unknown action member '{keyword}'. Expected By, When, OrderBy, SearchBy, or Transition. For planned keywords such as Rule (rules on actions): '{keyword}' is not supported yet. Also: only 'By' lines go under 'When'. |
 | `BEV0010` | Error | Present does not accept arguments. |
 | `BEV0012` | Error | Use spaces, not tabs, for indentation. |
 | `BEV0013` | Error | Import takes entity names and a quoted .bev path, for example 'Import Customer, Product From "sales.bev"'. |
@@ -59,6 +59,7 @@ Errors stop compilation; warnings do not. Messages below show placeholders such 
 | `BEV2007` | Error | Action '{verbs} {entity}' must say who may perform it, for example 'By Authenticated'. |
 | `BEV2008` | Error | A transition is a named action such as 'Action Submit {entity}'; '{name}' is not a valid transition name. Also: an action has one Transition; OrderBy and SearchBy are not valid under a transition. |
 | `BEV2009` | Error | Transition takes a state field, the states it leaves, and the state it enters: 'Transition Status Draft, Rejected -> Submitted'. Also reported for a field that is not a State field, an unknown state, a repeated From state, or a transition into a state it leaves. |
+| `BEV2010` | Error | 'When' needs the 'By' lines it applies to, indented below it. Also: 'When' is not valid on Create; declare Create in its own action and put conditions on new records in an entity Rule. |
 
 ## Types, relationships, and rules
 
@@ -68,7 +69,7 @@ Errors stop compilation; warnings do not. Messages below show placeholders such 
 | `BEV3001` | Error | Relationship target '{target}' is not a declared entity. |
 | `BEV3003` | Error | Unsupported field type syntax '{text}'. |
 | `BEV3004` | Error | Text length must be a positive integer, for example Text(200). |
-| `BEV3005` | Error | Conditional rules ('By ... Where ...') are not supported yet. See https://bever.dev/roadmap. |
+| `BEV3005` | Error | Write a condition as a 'When &lt;condition&gt;' line with the 'By' lines it applies to indented below it, not 'By ... Where ...'. |
 | `BEV3006` | Error | 'By' needs a subject: Anyone, Authenticated, a role, or a field. |
 | `BEV3007` | Error | OrderBy requires a field and an optional Asc or Desc direction, for example 'OrderBy DueDate Desc'. |
 | `BEV3008` | Error | OrderBy direction must be Asc or Desc. |
@@ -91,13 +92,14 @@ Errors stop compilation; warnings do not. Messages below show placeholders such 
 | `BEV3023` | Error | OrderBy is not valid under Action Pick; picker order is fixed by label. |
 | `BEV3029` | Error | OrderBy is valid only under Action Read. |
 | `BEV3030` | Error | Duplicate OrderBy declaration. |
-| `BEV3031` | Error | Type '{head}' is not supported yet. Also reported for paths through relationships such as 'Owner/Team'. See https://bever.dev/roadmap. |
+| `BEV3031` | Error | Type '{head}' is not supported yet. See https://bever.dev/roadmap. |
 | `BEV3032` | Error | Unknown type '{name}'. Use Text, Boolean, Int, Decimal, Money, Date, DateTime, Time, Email, Phone, Url, Enum(...), State(...), or '-&gt; Entity'. |
 | `BEV3033` | Error | Type '{name}' does not take arguments. |
 | `BEV3034` | Error | Default value for '{field}' must be {expected}, or is longer than the field allows. Relationships cannot have defaults. |
 | `BEV3035` | Error | Enum option '{option}' must be a name that starts with a letter, for example Enum(Low, Medium, High). |
 | `BEV3036` | Error | 'By {name}' is ambiguous: '{name}' is both a field of '{entity}' and a role. Rename one of them. |
 | `BEV3037` | Error | State field '{field}' needs its initial state as the default, for example '= Draft'. Also: a State field always has a value and its states are plain names, without '?' or '= &lt;number&gt;'. |
+| `BEV3038` | Error | A problem in a path through relationships: a segment that is not a field, a field on the way that is not a relationship to a single entity ('{path}' is not a relationship to an entity, so '{text}' cannot continue past it), or a path where only the entity's own fields are allowed ('{text}' goes through a relationship; this place takes a field of the entity itself). |
 
 ## Presentation
 
@@ -124,4 +126,5 @@ Errors stop compilation; warnings do not. Messages below show placeholders such 
 
 | Code | Severity | Message |
 | --- | --- | --- |
-| `BEV6001` | Error | A problem in a `Rule`: a missing condition or message, an unknown field, a value that does not fit its field, a comparison the field's type does not support (such as `<` on text, or a relationship compared with anything but `Null`), fields of different types, or invalid syntax. The message names the exact problem. Field paths with a leading `/` or through relationships report `BEV3010` and `BEV3031`. |
+| `BEV6001` | Error | A problem in a `Rule`: a missing condition or message, an unknown field, a value that does not fit its field, a comparison the field's type does not support (such as `<` on text, or a relationship compared with anything but `Null`), fields of different types, or invalid syntax. The message names the exact problem. Field paths with a leading `/` report `BEV3010`; problems along a path report `BEV3038`. |
+| `BEV6002` | Error | A problem in a `When` condition, with the same checks and messages as `BEV6001`. |

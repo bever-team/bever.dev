@@ -112,6 +112,23 @@ Action Approve Claim
 
 Only the employee on the claim may submit it, only Finance may approve it, and nobody can set `Status` with an edit. A transition runs only on records in a state it leaves; anything else is refused (`409`). Entity rules are checked against the record in its new state. The app shows each transition as a button on the records it applies to. See [Transitions](/reference/language#transitions).
 
+## Conditions
+
+Some permissions depend on where a record is. Put the `By` lines that apply only in some cases under a `When`:
+
+```bev
+Action Update, Delete Claim
+    When Status In (Draft, Rejected)
+        By Employee
+
+Action Read Claim
+    By Employee
+    When Status != Draft
+        By Finance
+```
+
+The employee can change or delete a claim only while it is a draft or rejected, so a submitted claim is locked. Finance never sees drafts: lists, lookups, and single records all leave them out. The condition reads the record as it is stored, and an empty field never satisfies it. `When` is not valid on `Create`; use an entity [rule](/guide/entities-and-fields#rules) for conditions on new records. The app shows an action only on the records its conditions allow. See [When](/reference/language#when).
+
 ## Administrators and grants
 
 An Administrator may perform every action on every record, transitions included. A grant lets one account perform one CRUD action, on a whole entity or on one record; grants do not name transitions. Both are managed from the command line, never through the app:

@@ -30,15 +30,23 @@ A record contains its fields, the system fields, and `_labels`:
   "modifiedBy": "idn_0c2f…",
   "deletedOn": null,
   "deletedBy": null,
-  "_labels": { "customer": "Northwind" }
+  "_labels": { "customer": "Northwind" },
+  "_paths": { "Customer/Email": "orders@northwind.example.com" },
+  "_actions": ["Read", "Update", "Ship"]
 }
 ```
 
-`_labels` maps each set relationship field to the target's label, or `null` when the caller may neither read nor pick the target. Requests must not contain `_labels`, system fields, state fields, or unknown fields.
+Three response-only properties finish every record:
+
+- `_labels` maps each set relationship field to the target's label, or `null` when the caller may neither read nor pick the target.
+- `_paths` holds the values of the entity's `Listing` and `Details` [paths](/reference/language#field-paths), keyed by path. A value is `null` when the caller may not read every record on the way. It is present only when the presentation shows paths.
+- `_actions` lists what the caller may do with this record now: `Read`, `Update`, `Delete`, and each [transition](/reference/language#transitions) whose From state the record is in. It applies the same rules, `When` conditions, Administrators, and grants as the routes, so a client can show exactly these controls.
+
+Requests must not contain `_labels`, `_paths`, `_actions`, system fields, state fields, or unknown fields.
 
 - **Create** applies defaults for omitted fields and requires every required field.
 - **Patch** changes only the fields sent; `null` clears an optional field.
-- **Lists** contain the records the caller may see (owner rules filter them), ordered by the `Read` action's `OrderBy`, otherwise newest first.
+- **Lists** contain the records the caller may see (owner rules and `When` conditions filter them), ordered by the `Read` action's `OrderBy`, otherwise newest first.
 - **Delete** is a soft delete and applies each relationship's `OnDelete` behavior.
 - **Transitions** are named by the action in kebab case (`Action Submit Claim` → `POST /claims/{id}/submit`) and take no input: send `{}` or no body. A new record starts in each state field's default state; only transitions change it. A transition is authorized against the stored record, then refused with `409` when the record is not in a state it leaves, then checked against the rules in its new state. Two transitions racing from the same state cannot both apply: the second gets `409`.
 
@@ -95,7 +103,7 @@ An account is `{ "id", "label", "administrator", "roles" }`. The list searches a
 | `400` | Invalid values, or a failed [rule](/reference/language#rules) | `{ "errors": [{ "field": "email", "message": "Enter a valid email address." }] }` |
 | `400` | Invalid sign-in request or antiforgery token | `{ "error": { "code": "ValidationFailed", "message": "…" } }` |
 | `401` | Sign-in needed, or wrong email or password | `{ "error": { "code": "Unauthenticated" \| "InvalidCredentials", … } }` |
-| `403` | Signed in but not allowed | empty |
+| `403` | Not allowed, including a `When` condition that does not hold for the stored record | empty |
 | `404` | No such record, or deleted | empty |
 | `409` | Delete refused by `OnDelete Restrict`, a transition from the wrong state, or email already registered | `{ "error": { "code": "DeleteRestricted" \| "InvalidTransition" \| "Conflict", "message": "…" } }` |
 | `429` | Too many sign-in attempts (generated servers) | empty |

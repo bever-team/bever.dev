@@ -25,7 +25,33 @@ Action ...              what may be done, and by whom
 
 ## Field paths
 
-Clauses that refer to a field name it directly: `OrderBy DueDate`, `By Owner`, `Fields Title, Status`. The field belongs to the entity of the surrounding declaration. Paths through relationships (`Owner/Team`) are planned; a leading `/` (`/Title`) is an error.
+Clauses that refer to a field name it directly: `OrderBy DueDate`, `By Owner`, `Fields Title, Status`. The field belongs to the entity of the surrounding declaration. A leading `/` (`/Title`) is an error.
+
+A path follows relationships to another entity's field, separating the fields with `/`: on an `Expense` with `Field Claim -> Claim`, `Claim/Status` is the status of the expense's claim, and `Claim/Department/Head` goes one step further. Every field but the last must be a relationship to a single entity (not `Identity`). Paths work in `By`, `When` and `Rule` conditions, `OrderBy`, `SearchBy`, and the `Listing`, `Details`, and `Field` labels of `Present`. A path in `Listing` or `Details` must end at a field that is not a relationship. Forms, `Input`, `RecordLabel`, and `Transition` take the entity's own fields.
+
+```bev
+Entity Expense
+    Field Claim -> Claim
+    Field Category -> Category
+    Field Amount Money
+
+    Rule Amount <= Category/LimitPerItem "Amount is over the category limit"
+
+    Present
+        Listing
+            Fields Amount, Category/Name, Claim/Title
+
+Action Read Expense
+    By Claim/Employee
+    By Claim/Department/Head
+    OrderBy Claim/Title
+
+Action Update, Delete Expense
+    When Claim/Status = Draft
+        By Claim/Employee
+```
+
+The server follows a path whatever the caller may read, to decide permissions and rules; nothing it finds that way is shown. When a relationship on the way is empty or its record is deleted, the path's value is empty: a rule passes, a `When` does not hold, and `By` matches no one. A rule is checked when its own record is saved, so lowering `LimitPerItem` does not change expenses already saved. A shown column (`Fields Claim/Title`) appears only to callers who may read every record on the way; to others it is empty.
 
 ## Export and import
 
@@ -222,6 +248,9 @@ An empty field makes a comparison unknown, and a rule fails only when its condit
 Action <Verbs> <Entity> [As <Picker>]
     By <Subject>
     [By <Subject> ...]
+    [When <Condition>
+        By <Subject>
+        [By <Subject> ...]]
     [OrderBy <Field> [Asc|Desc]]
     [SearchBy <Field>, ...]
 
@@ -229,7 +258,11 @@ Action <Name> <Entity>
     Transition <StateField> <From>, ... -> <To>
     By <Subject>
     [By <Subject> ...]
+    [When <Condition>
+        By <Subject> ...]
 ```
+
+An action needs at least one `By`, directly or under a `When`.
 
 ### Verbs
 
@@ -274,6 +307,24 @@ A transition on a record that is not in one of its From states is refused. Entit
 
 `Anyone` and `Authenticated` always name the subjects, never fields. A name that is both a role and a field of the entity is an error; rename one. Every action needs at least one `By`; any matching rule allows the request. On `Read` and `Pick`, role rules allow every record, and field rules filter lists and lookups to the matching records. Administrators and grants (managed with `bever identity`) allow in addition to the rules.
 
+### When
+
+```bev
+Action Update, Delete Claim
+    When Status In (Draft, Rejected)
+        By Employee
+    By Finance
+
+Action Read Claim
+    By Employee
+    When Status != Draft
+        By Finance
+```
+
+The `By` rules indented under `When <condition>` allow only while the condition holds for the record as it is stored, before the change. Here the employee edits a claim only while it is a draft or rejected, Finance at any time; Finance sees a claim only once it has left Draft. An action may have several `When` blocks and plain `By` lines side by side, and any rule that matches allows the request. Only `By` lines go under a `When`.
+
+The condition is written like a [rule](#rules) condition, over the entity's fields, with `Today` and `Now`. Unlike a rule, an empty field never satisfies it: `When Amount > 1000` does not hold when `Amount` is empty, so a missing value never grants access. On `Read` and `Pick`, conditions filter lists and lookups to the records they hold for. `When` is not valid on `Create`, because a new record has nothing stored to check; conditions on new records are entity rules. Transitions take `When` like any other action.
+
 ### OrderBy
 
 Valid where the declaration includes `Read`. Sorts lists by a non-relationship field (enums and states in declaration order), or by `CreatedOn` or `ModifiedOn`. `Asc` is the default. Without `OrderBy`, lists show the newest records first.
@@ -315,7 +366,7 @@ Present
             Hidden true|false
 ```
 
-Every member is optional and may appear at most once. Field paths are fields of the same entity (`Title`). `RecordLabel` must be a `Text`, `Email`, `Phone`, `Url`, `Int`, `Decimal`, `Date`, `DateTime`, `Boolean`, enum, or state field. `Input` applies to single-target relationships in the experience's fields. `Creating` and `Editing` fields cannot include state fields, and default forms leave them out. A non-`None` `Creating` mode requires a `Create` action; a non-`None` `Editing` mode requires `Update`.
+Every member is optional and may appear at most once. Field paths are fields of the same entity (`Title`). `RecordLabel` must be a `Text`, `Email`, `Phone`, `Url`, `Int`, `Decimal`, `Date`, `DateTime`, `Boolean`, enum, or state field. `Listing`, `Details`, and `Field` labels may name [paths](#field-paths) such as `Claim/Title`. `Input` applies to single-target relationships in the experience's fields. `Creating` and `Editing` fields cannot include state fields, and default forms leave them out. A non-`None` `Creating` mode requires a `Create` action; a non-`None` `Editing` mode requires `Update`.
 
 Placements by action:
 
@@ -331,4 +382,4 @@ Placements by action:
 
 ## Reserved words
 
-These planned constructs are reserved and currently produce *not supported yet*: `Computed`, `Aggregate`, `Rule` under `Action`, `When`, `Approval`, `On`, `Schedule`, `Notify`, `Query`, `Audit`, `Seed`, and the types `Duration`, `File`, `Image`, and `Multiple`. Relationships to several entities (`-> A Or B`), conditional rules (`By ... Where ...`), and members of a `Role` (`Levels`, `Inherits`) are reserved the same way.
+These planned constructs are reserved and currently produce *not supported yet*: `Computed`, `Aggregate`, `Rule` under `Action`, `Approval`, `On`, `Schedule`, `Notify`, `Query`, `Audit`, `Seed`, and the types `Duration`, `File`, `Image`, and `Multiple`. Relationships to several entities (`-> A Or B`) and members of a `Role` (`Levels`, `Inherits`) are reserved the same way. `By ... Where ...` is an error that points to [`When`](#when).

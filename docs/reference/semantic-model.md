@@ -123,7 +123,7 @@ Every condition node has all five properties.
 | `Not` | The operand does not hold | one condition operand |
 | `Compare` | A comparison | `operator`: `=`, `!=`, `<`, `<=`, `>`, or `>=`; two value `operands`, at least one a `Field` |
 | `In` | A field equals one of the values | value `operands`: a `Field`, then one or more `Literal`s |
-| `Field` | A field of the entity | `path` |
+| `Field` | A field of the entity, or a [path](/reference/language#field-paths) through relationships | `path`; `segments` has one name per step (`["Claim", "Status"]`) |
 | `Literal` | A value | `literal`, with the same kinds as `defaultValue`; dates and times are `Text` |
 | `Null`, `Today`, `Now` | Empty, the current UTC date, the current UTC date and time | none |
 
@@ -160,7 +160,7 @@ One object per entity and verb (`Crud` is expanded), and one per transition:
   "entity": "Order",
   "name": null,
   "sourceSpan": { ... },
-  "authorizations": [{ "kind": "Path", "path": { "segments": ["SalesRep"] }, "role": null }, { "kind": "Role", "path": null, "role": "Manager" }],
+  "authorizations": [{ "kind": "Path", "path": { "segments": ["SalesRep"] }, "role": null, "condition": null }, { "kind": "Role", "path": null, "role": "Manager", "condition": null }],
   "orderBy": { "path": { "segments": ["OrderedOn"] }, "direction": "Desc" },
   "searchBy": null,
   "transition": null
@@ -175,7 +175,7 @@ One object per entity and verb (`Crud` is expanded), and one per transition:
   "entity": "Claim",
   "name": "Submit",
   "sourceSpan": { ... },
-  "authorizations": [{ "kind": "Path", "path": { "segments": ["Employee"] }, "role": null }],
+  "authorizations": [{ "kind": "Path", "path": { "segments": ["Employee"] }, "role": null, "condition": null }],
   "orderBy": null,
   "searchBy": null,
   "transition": { "field": { "segments": ["Status"] }, "from": ["Draft", "Rejected"], "to": "Submitted" }
@@ -188,7 +188,8 @@ One object per entity and verb (`Crud` is expanded), and one per transition:
 | `name` | The picker name on named `Pick` actions; the transition's name on `Transition` actions; otherwise `null` |
 | `transition` | `Transition` only: the `State` field, the states it leaves, and the state it enters; otherwise `null` |
 | `authorizations[].kind` | `Anyone`, `Authenticated`, `Path` (with `path`), or `Role` (with `role`, a declared role) |
+| `authorizations[].condition` | From [`When`](/reference/language#when): a condition node, in the same shape as a [rule](#rules) condition, that must hold for the stored record; `null` for a plain `By`. Never set on `Create`. Each rule under one `When` carries the same condition. |
 | `orderBy` | `Read` only; `direction` is `Asc` or `Desc` |
 | `searchBy` | `Read` and `Pick` only; field paths, or `null` |
 
-`name`, `searchBy`, `transition`, `authorizations[].role`, and `type.picker` are always present, even when `null`. A presentation `actionOverrides[].action.name` names a transition by its name (`Submit`) and the other actions by their verb.
+`name`, `searchBy`, `transition`, `authorizations[].role`, `authorizations[].condition`, and `type.picker` are always present, even when `null`. Wherever a field is referenced (`path`, `orderBy.path`, `searchBy`, presentation `fields`), `segments` may hold a path through relationships: every segment but the last names a single-target relationship. A presentation `actionOverrides[].action.name` names a transition by its name (`Submit`) and the other actions by their verb.

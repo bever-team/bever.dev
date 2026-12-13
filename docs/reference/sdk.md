@@ -86,7 +86,7 @@ try {
 | `entityRouteName(name)` | `"SalesOrder"` → `"sales-orders"` |
 | `actionRouteName(name)` | `"SendBack"` → `"send-back"` |
 | `isTransitionAvailable(action, record)` | Whether the record is in a state the transition leaves |
-| `conditionHolds(condition, entity, record, entities?)` | Whether a `When` condition holds for a record, as the server decides it (an empty field never holds); a path's value is read from the record's `_paths` |
+| `conditionHolds(condition, entity, record, entities?)` | Whether a `When` condition holds for a record's own values; an empty field never holds. A path is read from `_paths`, where `null` may mean hidden, so it counts as unknown, and comparing it needs the model's `entities`. For what the caller may do, use the server's `_actions` |
 | `fieldAtPath(entity, entities, segments)` | The field a path through relationships ends at |
 | `pathText(segments)` | `["Claim", "Title"]` → `"Claim/Title"`, the key of `_paths` |
 | `toRequestFieldName(name)` | `"DueDate"` → `"dueDate"` |

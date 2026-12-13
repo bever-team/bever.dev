@@ -50,7 +50,7 @@ Requests must not contain `_labels`, `_paths`, `_actions`, system fields, state 
 - **Delete** is a soft delete and applies each relationship's `OnDelete` behavior.
 - **Transitions** are named by the action in kebab case (`Action Submit Claim` → `POST /claims/{id}/submit`) and take no input: send `{}` or no body. A new record starts in each state field's default state; only transitions change it. A transition is authorized against the stored record, then refused with `409` when the record is not in a state it leaves (the message names those states, never the current one), then checked against the rules in its new state.
 - **Concurrent changes.** Update, delete, and transitions decide on the record as read and write only if it is still unchanged; otherwise they answer `409 RecordChanged`, and the client reloads. Two transitions racing from the same state therefore cannot both apply.
-- **References first.** Submitted references are checked against their pickers before authorization and rules on create, and before rules on update, so neither reveals anything about a record the caller may not pick.
+- **References.** On create, references that owner rules follow (`By Claim/Employee`) are checked against their pickers before authorization, and the others after it; on update, before rules. Neither authorization nor a rule reveals anything about a record the caller may not pick.
 - **Responses.** A write returns the record only to a caller who may read it. A transition refused by an entity rule names the rule's message only to such a caller.
 
 ## Lookups
@@ -106,7 +106,7 @@ An account is `{ "id", "label", "administrator", "roles" }`. The list searches a
 | `400` | Invalid values, or a failed [rule](/reference/language#rules) | `{ "errors": [{ "field": "email", "message": "Enter a valid email address." }] }` |
 | `400` | Invalid sign-in request or antiforgery token | `{ "error": { "code": "ValidationFailed", "message": "…" } }` |
 | `401` | Sign-in needed, or wrong email or password | `{ "error": { "code": "Unauthenticated" \| "InvalidCredentials", … } }` |
-| `403` | Not allowed, including a `When` condition that does not hold for the stored record | empty |
+| `403` | Not allowed, including a `When` condition that does not hold for the stored record (a signed-out caller gets `401` instead when a rule for signed-in accounts could allow it) | empty |
 | `404` | No such record, or deleted | empty |
 | `409` | Delete refused by `OnDelete Restrict`, a transition from the wrong state, a record changed by another request meanwhile, or email already registered | `{ "error": { "code": "DeleteRestricted" \| "InvalidTransition" \| "RecordChanged" \| "Conflict", "message": "…" } }` |
 | `429` | Too many sign-in attempts (generated servers) | empty |

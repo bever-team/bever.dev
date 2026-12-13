@@ -96,7 +96,7 @@ Errors stop compilation; warnings do not. Messages below show placeholders such 
 | `BEV3032` | Error | Unknown type '{name}'. Use Text, Boolean, Int, Decimal, Money, Date, DateTime, Time, Email, Phone, Url, Enum(...), State(...), or '-&gt; Entity'. |
 | `BEV3033` | Error | Type '{name}' does not take arguments. |
 | `BEV3034` | Error | Default value for '{field}' must be {expected}, or is longer than the field allows. Relationships cannot have defaults. |
-| `BEV3035` | Error | Enum option '{option}' must be a name that starts with a letter, for example Enum(Low, Medium, High). Also reported for duplicate options and for options named like condition keywords (`Null`, `Today`, `Now`, `True`, `False`, `And`, `Or`, `Not`, `In`). |
+| `BEV3035` | Error | Enum option '{option}' must be a name that starts with a letter, for example Enum(Low, Medium, High). Also reported for duplicate options, and for states named like condition keywords (`Null`, `Today`, `Now`, `True`, `False`, `And`, `Or`, `Not`, `In`). |
 | `BEV3036` | Error | 'By {name}' is ambiguous: '{name}' is both a field of '{entity}' and a role. Rename one of them. |
 | `BEV3037` | Error | State field '{field}' needs its initial state as the default, for example '= Draft'. Also: a State field always has a value and its states are plain names, without '?' or '= &lt;number&gt;'. |
 | `BEV3038` | Error | A problem in a path through relationships: a segment that is not a field, a field on the way that is not a relationship to a single entity ('{path}' is not a relationship to an entity, so '{text}' cannot continue past it), or a path where only the entity's own fields are allowed ('{text}' goes through a relationship; this place takes a field of the entity itself). |

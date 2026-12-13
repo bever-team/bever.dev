@@ -153,7 +153,7 @@ Field <Name> <Type>[?] [= <Default>]
 Enum(<Option>[ = <Integer>], ...)
 ```
 
-Options are unique names. Words that conditions use (`Null`, `Today`, `Now`, `True`, `False`, `And`, `Or`, `Not`, `In`) cannot be option names. An option may have an integer value; the API then also accepts the integer on input, and always stores and returns the name.
+Options are unique names. An option may have an integer value; the API then also accepts the integer on input, and always stores and returns the name.
 
 ### States
 
@@ -166,7 +166,7 @@ Entity Claim
 State(<State>, ...) = <Initial>
 ```
 
-A state field holds where a record is in its lifecycle. Every new record starts in the default state, which is required. Create and update requests cannot set the field; it changes only through the [transitions](#transitions) declared for it. States are plain names: a state field cannot be optional (`?`) and its states have no integer values. Otherwise a state field behaves like an enum: in rules, `OrderBy` (declaration order), `SearchBy`, and `RecordLabel`. Changing a field between `Enum` and `State` with the same options keeps its stored data.
+A state field holds where a record is in its lifecycle. Every new record starts in the default state, which is required. Create and update requests cannot set the field; it changes only through the [transitions](#transitions) declared for it. States are plain names, and words that conditions use (`Null`, `Today`, `Now`, `True`, `False`, `And`, `Or`, `Not`, `In`) cannot be state names; a state field cannot be optional (`?`) and its states have no integer values. Otherwise a state field behaves like an enum: in rules, `OrderBy` (declaration order), `SearchBy`, and `RecordLabel`. Changing a field between `Enum` and `State` with the same options keeps its stored data.
 
 ### Relationships
 

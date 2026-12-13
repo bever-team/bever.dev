@@ -166,7 +166,7 @@ Entity Claim
 State(<State>, ...) = <Initial>
 ```
 
-A state field holds where a record is in its lifecycle. Every new record starts in the default state, which is required. Create and update requests cannot set the field; it changes only through the [transitions](#transitions) declared for it. States are plain names, and words that conditions use (`Null`, `Today`, `Now`, `True`, `False`, `And`, `Or`, `Not`, `In`) cannot be state names; a state field cannot be optional (`?`) and its states have no integer values. Otherwise a state field behaves like an enum: in rules, `OrderBy` (declaration order), `SearchBy`, and `RecordLabel`. Changing a field between `Enum` and `State` with the same options keeps its stored data.
+A state field holds where a record is in its lifecycle. Every new record starts in the default state, which is required. Create and update requests cannot set the field; it changes only through the [transitions](#transitions) declared for it. States are plain names, and words that conditions use (`Null`, `Today`, `Now`, `True`, `False`, `And`, `Or`, `Not`, `In`) cannot be state names; a state field cannot be optional (`?`) and its states have no integer values. Otherwise a state field behaves like an enum: in rules, `OrderBy` (declaration order), `SearchBy`, and `RecordLabel`. Changing a required field between `Enum` and `State` with the same options keeps its stored data; an optional enum becomes required, which needs a backfill.
 
 ### Relationships
 
@@ -323,7 +323,7 @@ Action Read Claim
 
 The `By` rules indented under `When <condition>` allow only while the condition holds for the record as it is stored, before the change. Here the employee edits a claim only while it is a draft or rejected, Finance at any time; Finance sees a claim only once it has left Draft. An action may have several `When` blocks and plain `By` lines side by side, and any rule that matches allows the request. Only `By` lines go under a `When`.
 
-The condition is written like a [rule](#rules) condition, over the entity's fields, with `Today` and `Now`. Unlike a rule, an empty field never satisfies it: `When Amount > 1000` does not hold when `Amount` is empty, so a missing value never grants access. On `Read` and `Pick`, conditions filter lists and lookups to the records they hold for. `When` is not valid on `Create`, because a new record has nothing stored to check; conditions on new records are entity rules. Transitions take `When` like any other action.
+The condition is written like a [rule](#rules) condition, over the entity's fields, with `Today` and `Now`. Unlike a rule, a comparison with an empty field never satisfies it: `When Amount > 1000` does not hold when `Amount` is empty, so a missing value never grants access. `= Null` and `!= Null` still test whether a field is empty, so `When Amount = Null` holds for an empty amount. On `Read` and `Pick`, conditions filter lists and lookups to the records they hold for. `When` is not valid on `Create`, because a new record has nothing stored to check; conditions on new records are entity rules. Transitions take `When` like any other action.
 
 ### OrderBy
 

@@ -74,7 +74,7 @@ Options are names that start with a letter. The API accepts and returns the name
 Field Status State(Draft, Submitted, Approved, Rejected) = Draft
 ```
 
-A state field records where a record is in its lifecycle. It looks like an enum, but nobody edits it: every new record starts in the default, and it changes only through [transitions](/guide/permissions#transitions), named actions such as Submit or Approve with their own permissions. Forms leave state fields out. Turning an enum into a state with the same options needs no migration.
+A state field records where a record is in its lifecycle. It looks like an enum, but nobody edits it: every new record starts in the default, and it changes only through [transitions](/guide/permissions#transitions), named actions such as Submit or Approve with their own permissions. Forms leave state fields out. Turning a required enum into a state with the same options needs no migration; an optional enum becomes required, so its migration asks for a backfill.
 
 ## Rules
 

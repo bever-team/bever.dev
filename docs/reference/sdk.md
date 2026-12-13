@@ -52,7 +52,7 @@ await client.delete('orders', created.id)
 | `create(route, values)` | `POST /api/v1/{route}` |
 | `patch(route, id, values)` | `PATCH /api/v1/{route}/{id}` |
 | `delete(route, id)` | `DELETE /api/v1/{route}/{id}` |
-| `transition(route, id, name)` | `POST /api/v1/{route}/{id}/{name in kebab case}` |
+| `transition(route, id, name)` | `POST /api/v1/{route}/{id}/{name in kebab case}`; resolves to the record, or `undefined` when the caller may not read it |
 | `lookupReferences(route, { search, limit, cursor, picker })` | `GET /api/v1/{route}/_lookup` |
 | `hydrateReferences(route, { ids })` | `POST /api/v1/{route}/_lookup/hydrate` |
 | `lookupIdentities(context, request)` | context-bound account picker |

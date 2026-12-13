@@ -153,7 +153,7 @@ Field <Name> <Type>[?] [= <Default>]
 Enum(<Option>[ = <Integer>], ...)
 ```
 
-Options are unique names. An option may have an integer value; the API then also accepts the integer on input, and always stores and returns the name.
+Options are unique names. Words that conditions use (`Null`, `Today`, `Now`, `True`, `False`, `And`, `Or`, `Not`, `In`) cannot be option names. An option may have an integer value; the API then also accepts the integer on input, and always stores and returns the name.
 
 ### States
 

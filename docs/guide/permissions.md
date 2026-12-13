@@ -127,7 +127,7 @@ Action Read Claim
         By Finance
 ```
 
-The employee can change or delete a claim only while it is a draft or rejected, so a submitted claim is locked. Finance never sees drafts: lists, lookups, and single records all leave them out. The condition reads the record as it is stored, and an empty field never satisfies it. `When` is not valid on `Create`; use an entity [rule](/guide/entities-and-fields#rules) for conditions on new records. The app shows an action only on the records its conditions allow. See [When](/reference/language#when).
+The employee can change or delete a claim only while it is a draft or rejected, so a submitted claim is locked. Finance never sees drafts: lists, lookups, and single records all leave them out. The condition reads the record as it is stored. A comparison with an empty field never holds, while `= Null` and `!= Null` test whether a field is empty. `When` is not valid on `Create`; use an entity [rule](/guide/entities-and-fields#rules) for conditions on new records. The app shows an action only on the records its conditions allow. See [When](/reference/language#when).
 
 ## Administrators and grants
 

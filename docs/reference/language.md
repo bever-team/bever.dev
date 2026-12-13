@@ -51,7 +51,7 @@ Action Update, Delete Expense
         By Claim/Employee
 ```
 
-The server follows a path whatever the caller may read, to decide permissions and rules; nothing it finds that way is shown. When a relationship on the way is empty or its record is deleted, the path's value is empty: a rule passes, a `When` does not hold, and `By` matches no one. A rule is checked when its own record is saved, so lowering `LimitPerItem` does not change expenses already saved. A shown column (`Fields Claim/Title`) appears only to callers who may read every record on the way; to others it is empty.
+The server follows a path whatever the caller may read, to decide permissions and rules; nothing it finds that way is shown. When a relationship on the way is empty or its record is deleted, the path's value is empty: a rule passes, a `When` does not hold, and `By` matches no one. A rule is checked when its own record is saved, so lowering `LimitPerItem` does not change expenses already saved. A shown column (`Fields Claim/Title`) appears only to callers who may read every record on the way; to others it is empty. `OrderBy` and `SearchBy` paths still order and match by the related value for everyone who may list the records, so use them only on values those people may know.
 
 ## Export and import
 

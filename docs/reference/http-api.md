@@ -10,8 +10,8 @@ Request and response bodies are JSON with camelCase field names.
 | --- | --- | --- |
 | `GET /{entity}` | `Read` | `200` with an array of records |
 | `GET /{entity}/{id}` | `Read` | `200` with the record |
-| `POST /{entity}` | `Create` | `201` with the record and a `Location` header |
-| `PATCH /{entity}/{id}` | `Update` | `200` with the record |
+| `POST /{entity}` | `Create` | `201` with a `Location` header, and the record when the caller may read it |
+| `PATCH /{entity}/{id}` | `Update` | `200` with the record, or `204` when the caller may not read it |
 | `DELETE /{entity}/{id}` | `Delete` | `204` |
 | `POST /{entity}/{id}/{transition}` | a [transition](/reference/language#transitions) | `200` with the record, or `204` when the caller may not read it |
 
@@ -50,7 +50,8 @@ Requests must not contain `_labels`, `_paths`, `_actions`, system fields, state 
 - **Delete** is a soft delete and applies each relationship's `OnDelete` behavior.
 - **Transitions** are named by the action in kebab case (`Action Submit Claim` → `POST /claims/{id}/submit`) and take no input: send `{}` or no body. A new record starts in each state field's default state; only transitions change it. A transition is authorized against the stored record, then refused with `409` when the record is not in a state it leaves (the message names those states, never the current one), then checked against the rules in its new state.
 - **Concurrent changes.** Update, delete, and transitions decide on the record as read and write only if it is still unchanged; otherwise they answer `409 RecordChanged`, and the client reloads. Two transitions racing from the same state therefore cannot both apply.
-- **References before rules.** Submitted references are checked against their pickers before entity rules, so a rule never reveals anything about a record the caller may not pick.
+- **References first.** Submitted references are checked against their pickers before authorization and rules on create, and before rules on update, so neither reveals anything about a record the caller may not pick.
+- **Responses.** A write returns the record only to a caller who may read it. A transition refused by an entity rule names the rule's message only to such a caller.
 
 ## Lookups
 

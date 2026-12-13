@@ -49,8 +49,8 @@ await client.delete('orders', created.id)
 | --- | --- |
 | `list(route)` | `GET /api/v1/{route}` |
 | `get(route, id)` | `GET /api/v1/{route}/{id}` |
-| `create(route, values)` | `POST /api/v1/{route}` |
-| `patch(route, id, values)` | `PATCH /api/v1/{route}/{id}` |
+| `create(route, values)` | `POST /api/v1/{route}`; resolves to the record, or `undefined` when the caller may not read it |
+| `patch(route, id, values)` | `PATCH /api/v1/{route}/{id}`; resolves to the record, or `undefined` when the caller may not read it |
 | `delete(route, id)` | `DELETE /api/v1/{route}/{id}` |
 | `transition(route, id, name)` | `POST /api/v1/{route}/{id}/{name in kebab case}`; resolves to the record, or `undefined` when the caller may not read it |
 | `lookupReferences(route, { search, limit, cursor, picker })` | `GET /api/v1/{route}/_lookup` |

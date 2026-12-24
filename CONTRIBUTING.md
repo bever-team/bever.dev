@@ -6,7 +6,7 @@ Corrections and new pages are welcome. Every page has an *Edit this page on GitH
 
 - **Precise.** Use the exact terms: entity, field, action, model, semantic model. Show the `.bev` source or the command, then explain it.
 - **Calm.** No exclamation marks, hype words, or emoji.
-- **Candid.** Document what works today. Planned features belong on the [roadmap](docs/roadmap.md), not in guides.
+- **Candid.** Document what works today. Planned features belong in the [issues](https://github.com/bever-team/bever/issues), not in guides.
 - **Tested.** Every model and command in the docs must work with the `main` branches of the code repositories. Run models through `bever check` before committing.
 - Address the reader as "you", keep sentences short, and use sentence case for headings.
 

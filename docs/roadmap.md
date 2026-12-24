@@ -1,34 +1,15 @@
 # Roadmap
 
-Bever is pre-alpha, and the language is expected to change, including what is already implemented (see [Status](/guide/what-is-bever#status)). This page lists what is planned, so you can see where the language is going and what to expect from the compiler today. Planned keywords are reserved: the compiler reports them as *not supported yet* instead of ignoring them.
+Bever is pre-alpha, and the language is expected to change, including what is already implemented (see [Status](/guide/what-is-bever#status)). The roadmap is the [issue tracker](https://github.com/bever-team/bever/issues) of the main repository, which covers the language, runtime, CLI, SDK, templates, and editor support.
 
-Discuss priorities and proposals in the [issue tracker](https://github.com/bever-team/bever/issues).
-
-## Language
-
-| Feature | Sketch |
+| List | What it shows |
 | --- | --- |
-| Rules on actions | `Rule Status = Pending "Can only modify pending orders"` under `Action Update`, checked against the stored record |
-| More rule expressions | `Length(Reason) >= 50`, arithmetic, and rules through relationships |
-| Transition inputs | Values a transition takes, such as a rejection reason |
-| Automatic transitions | `Auto After 48h` and transitions triggered by conditions |
-| Computed fields | `Computed Total = Quantity * UnitPrice` |
-| Aggregates | `Aggregate OpenTickets = Count(Tickets Where Status != Closed)` |
-| Role levels and inheritance | `Levels Junior < Senior < Lead` and `Inherits Agent` under `Role` |
-| Custom actions | Named actions such as `Approve` with their own input and permissions |
-| Events and notifications | `On Order/Status IsChangedInto Shipped` with `Notify Customer` |
-| Scheduled tasks | `Schedule Every 1h` |
-| Named queries | Reusable filtered and sorted views |
-| Auditing | `Audit Order` with a change history |
-| Seed data | Records created on deployment |
-| More types | `Duration`, `File`, `Image`, `Multiple(n)` collections |
-| Polymorphic relationships | `-> Agent Or Customer` |
-| Explicit renames | Renaming a field or entity without dropping its data |
+| [Next up](https://github.com/bever-team/bever/issues/32) | The order of work |
+| [Planned](https://github.com/bever-team/bever/issues?q=is%3Aissue+is%3Aopen+label%3Atodo) | Work that is decided |
+| [Ideas](https://github.com/bever-team/bever/issues?q=is%3Aissue+is%3Aopen+label%3Aidea) | What may come later |
+| [Open questions](https://github.com/bever-team/bever/issues?q=is%3Aissue+is%3Aopen+label%3Aquestion) | Designs that are not settled, where your view helps most |
+| [Known bugs](https://github.com/bever-team/bever/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | What does not work as documented |
 
-## Runtime and tooling
+If the compiler sent you here, you used a construct that is planned but not implemented. Such keywords are [reserved](/reference/language#reserved-words): the compiler reports them as *not supported yet* instead of ignoring them.
 
-- Server-side paging, filtering, and sorting for large lists
-- More databases (PostgreSQL first)
-- Password reset and email delivery
-- More project templates and client frameworks
-- A language server for richer editor support
+To suggest a feature or change a priority, comment on an issue or [open a new one](https://github.com/bever-team/bever/issues/new/choose).

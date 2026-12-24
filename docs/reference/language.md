@@ -4,7 +4,7 @@
 The language is expected to change. Constructs, keywords, and defaults described here may change or be removed in the next release. See [Status](/guide/what-is-bever#status).
 :::
 
-This is the complete Bever language, version 0.7. Anything not described here is reported by the compiler as an error; constructs that are planned but not implemented yet are reported as *not supported yet* and listed on the [roadmap](/roadmap).
+This is the complete Bever language, version 0.7. Anything not described here is reported by the compiler as an error; constructs that are planned but not implemented yet are [reserved](#reserved-words) and reported as *not supported yet*. The [roadmap](/roadmap) shows what is planned.
 
 ## Files and layout
 

@@ -13,7 +13,7 @@ The Bever website and user documentation, built with VitePress. The reference pa
 | `docs/reference/semantic-model.md` | The model JSON contract |
 | `docs/reference/http-api.md`, `cli.md`, `sdk.md` | Runtime, CLI, and SDK references |
 | `docs/reference/diagnostics.md` | Every compiler diagnostic code |
-| `docs/roadmap.md` | Planned features (the only place they are described) |
+| `docs/roadmap.md` | Links to the issues that are the roadmap |
 | `docs/.vitepress/` | Site config, theme, `.bev` grammar (copied from bever-vscode) |
 | `BRAND.md` | Name, logo, colors, and voice |
 
@@ -33,7 +33,7 @@ npm run build     # must pass
 
 ## Rules
 
-- `main` documents what the `main` branches of bever, bever-cli, and bever-js implement. Planned features go on the roadmap, never in guides or references.
+- `main` documents what the `main` branches of bever, bever-cli, and bever-js implement. Planned features, todos, and open questions are [issues](https://github.com/bever-team/bever/issues), never docs.
 - The site is published from `live`, which moves to `main` at each release. Never push unreleased documentation to `live`. See [README.md](README.md).
 - Docs change with code: a behavior change in bever, bever-cli, or bever-js comes with the matching page change here.
 - Every model and command in the docs must work: run models through `bever check`.

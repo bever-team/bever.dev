@@ -52,7 +52,7 @@ Bever is pre-alpha. Releases are numbered `0.1.0-prealpha.N` and are published a
 - **The semantic model, HTTP API, SDK, and CLI will change** with it, in ways that break generated clients and code you write against them.
 - **Upgrades are not supported yet.** There is no upgrade path between releases for models, migrations, or projects created by `bever new`.
 
-Use Bever to evaluate it and to give feedback, not for production data. Pin exact versions, and read the changelog before you update. The [roadmap](/roadmap) lists what is planned.
+Use Bever to evaluate it and to give feedback, not for production data. Pin exact versions, and read the changelog before you update. The [roadmap](/roadmap) shows what is planned.
 
 ## License
 

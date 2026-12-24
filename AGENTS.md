@@ -33,7 +33,8 @@ npm run build     # must pass
 
 ## Rules
 
-- Document only what the current release implements. Planned features go on the roadmap, never in guides or references.
+- `main` documents what the `main` branches of bever, bever-cli, and bever-js implement. Planned features go on the roadmap, never in guides or references.
+- The site is published from `live`, which moves to `main` at each release. Never push unreleased documentation to `live`. See [README.md](README.md).
 - Docs change with code: a behavior change in bever, bever-cli, or bever-js comes with the matching page change here.
 - Every model and command in the docs must work: run models through `bever check`.
 - Keep `diagnostics.md` in sync with the compiler's codes and messages.

@@ -17,7 +17,15 @@ npm run build      # docs/.vitepress/dist
 | `docs/public/screenshots/` | Screenshots of a generated app |
 | `docs/.vitepress/bev.tmLanguage.json` | `.bev` highlighting, shared with [bever-vscode](https://github.com/bever-team/bever-vscode) |
 
-Pushes to `main` build and deploy the site to GitHub Pages at `bever.dev` (`docs/public/CNAME`). The build fails on broken internal links.
+The site at `bever.dev` (`docs/public/CNAME`) is published to GitHub Pages from the `live` branch, which matches the latest release. `main` holds the documentation for the next release: pushes to it are built but not published. The build fails on broken internal links.
+
+At a release, move `live` to `main`:
+
+```sh
+git push origin main:live
+```
+
+To correct the published site between releases, commit the fix to `live`, push it, and merge `live` into `main`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the writing style and [BRAND.md](BRAND.md) for the logo and colors.
 
